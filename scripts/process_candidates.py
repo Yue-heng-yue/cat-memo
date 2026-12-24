@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
-"""把候选2目录下的白底萌猫抠成透明底，统一缩放到合适尺寸。"""
+"""把候选2目录下的白底萌猫抠成透明底，裁到猫的边界并居中放进正方形画布。
+
+生成的原图有两类背景：纯白（萌猫坐）和带浅灰纸纹/渐变的近白（其余三张）。
+因此用「暗度主体」定位猫，再用温和的白度映射去底，避免纸纹把裁剪边界撑满整图。
+"""
 import os
-from collections import deque
-from PIL import Image
+from PIL import Image, ImageChops
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(BASE, 'assets', '候选2')
@@ -17,44 +20,47 @@ FILES = {
 }
 
 
-def is_white(px, t=244):
-    return px[0] >= t and px[1] >= t and px[2] >= t
+def min_channel(img):
+    r, g, b = img.convert('RGB').split()
+    return ImageChops.darker(ImageChops.darker(r, g), b)
 
 
 def remove_white_bg(img):
+    """背景 >=245 全透明；深色猫与腮红、书页保留。"""
     img = img.convert('RGBA')
-    w, h = img.size
+    mn = min_channel(img).load()
     px = img.load()
-    seen = [[False] * h for _ in range(w)]
-    q = deque()
-    for x in range(w):
-        for y in (0, h - 1):
-            if is_white(px[x, y]):
-                q.append((x, y)); seen[x][y] = True
+    w, h = img.size
     for y in range(h):
-        for x in (0, w - 1):
-            if is_white(px[x, y]):
-                q.append((x, y)); seen[x][y] = True
-    while q:
-        x, y = q.popleft()
-        r, g, b, a = px[x, y]
-        # 边缘羽化：纯白全透明，近白按比例
-        alpha = 0 if (r >= 250 and g >= 250 and b >= 250) else int(max(0, min(255, (255 - min(r, g, b)) * 14)))
-        px[x, y] = (r, g, b, alpha)
-        for nx, ny in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
-            if 0 <= nx < w and 0 <= ny < h and not seen[nx][ny] and is_white(px[nx, ny]):
-                seen[nx][ny] = True
-                q.append((nx, ny))
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            v = mn[x, y]
+            alpha = 0 if v >= 245 else int(max(0, min(255, (245 - v) * 4)))
+            px[x, y] = (r, g, b, 0 if alpha < 48 else alpha)
     return img
+
+
+def crop_to_cat(img, size=520, padding=0.06):
+    """按深色主体定位猫，裁边后居中放进正方形画布，四张造型显示尺寸一致。"""
+    dark = min_channel(img).point(lambda v: 255 if v < 150 else 0)
+    bbox = dark.getbbox()
+    if bbox:
+        w, h = img.size
+        mx, my = int(w * 0.04), int(h * 0.04)
+        bbox = (max(0, bbox[0] - mx), max(0, bbox[1] - my),
+                min(w, bbox[2] + mx), min(h, bbox[3] + my))
+        img = img.crop(bbox)
+    img.thumbnail((size, size), Image.LANCZOS)
+    inner = int(size * (1 - padding * 2))
+    img.thumbnail((inner, inner), Image.LANCZOS)
+    canvas = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    canvas.paste(img, ((size - img.width) // 2, (size - img.height) // 2))
+    return canvas
 
 
 for src, dst in FILES.items():
     im = Image.open(os.path.join(SRC, src))
-    im = remove_white_bg(im)
-    bbox = im.getbbox()
-    if bbox:
-        im = im.crop(bbox)
-    im.thumbnail((520, 520), Image.LANCZOS)
+    im = crop_to_cat(remove_white_bg(im))
     outp = os.path.join(OUT, dst)
     im.save(outp)
     print(f'{src} -> {dst}: {im.size}')

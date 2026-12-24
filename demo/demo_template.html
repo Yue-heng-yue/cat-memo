@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>黑猫备忘录 · 本地交互演示</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --bg:#15121c; --panel:#211b2b; --panel2:#2a2336;
+  --accent:#ff4d6d; --accent2:#c9184a; --text:#f3eef7;
+  --muted:#a99fb5; --line:#3a3149; --red:#ff3355;
+}
+html,body{ width:100%; height:100%; overflow:hidden; }
+body{
+  font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+  color:var(--text); user-select:none;
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(255,77,109,.16), transparent 45%),
+    radial-gradient(ellipse at 85% 85%, rgba(120,80,200,.22), transparent 50%),
+    linear-gradient(135deg,#1d1428 0%,#120e1a 55%,#0b0912 100%);
+}
+/* ===== 桌面装饰 ===== */
+.desktop-icons{ position:absolute; top:26px; left:28px; display:flex; flex-direction:column; gap:22px; opacity:.75; }
+.dicon{ width:74px; text-align:center; font-size:11px; color:#d8cfe2; text-shadow:0 2px 4px #000; }
+.dicon .ico{ width:46px; height:46px; margin:0 auto 6px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; font-size:24px;
+  background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(6px); }
+.desktop-clock{ position:absolute; top:22px; right:28px; text-align:right; color:#c9bfd6; text-shadow:0 2px 6px #000; }
+.desktop-clock .t{ font-size:30px; font-weight:300; letter-spacing:2px; }
+.desktop-clock .d{ font-size:12px; opacity:.75; margin-top:2px; }
+
+/* ===== 演示控制条 ===== */
+.demo-bar{
+  position:absolute; top:24px; left:50%; transform:translateX(-50%);
+  z-index:30; display:flex; align-items:center; gap:10px;
+  background:rgba(28,21,38,.86); border:1px solid rgba(255,255,255,.12);
+  border-radius:16px; padding:10px 14px; backdrop-filter:blur(16px);
+  box-shadow:0 12px 36px rgba(0,0,0,.45);
+}
+.demo-bar .label{ font-size:12px; color:var(--muted); padding-right:6px; border-right:1px solid var(--line); margin-right:2px; }
+.demo-bar .label b{ color:var(--text); font-size:13px; }
+.dbtn{
+  border:1px solid var(--line); background:var(--panel2); color:var(--text);
+  font-size:12px; font-family:inherit; padding:8px 14px; border-radius:10px; cursor:pointer; transition:.18s; white-space:nowrap;
+}
+.dbtn:hover{ border-color:var(--accent); transform:translateY(-1px); }
+.dbtn.hot{ background:linear-gradient(135deg,#ff4d6d,#c9184a); border-color:transparent; font-weight:700; box-shadow:0 6px 18px rgba(255,77,109,.35); }
+.dbtn.ghost{ background:transparent; }
+
+/* ===== 桌宠 ===== */
+.pet{
+  position:absolute; z-index:20; width:168px; height:190px;
+  cursor:grab; touch-action:none;
+}
+.pet:active{ cursor:grabbing; }
+.pet .cat{
+  width:160px; height:160px; object-fit:contain; pointer-events:none;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));
+  animation:breathe 3.2s ease-in-out infinite; transform-origin:center bottom;
+}
+@keyframes breathe{ 0%,100%{transform:scale(1) translateY(0)} 50%{transform:scale(1.04) translateY(-4px)} }
+.pet .shadow{ position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+  width:110px; height:16px; background:radial-gradient(ellipse,rgba(0,0,0,.4),transparent 70%); }
+.pet .tip{ position:absolute; bottom:-4px; left:50%; transform:translateX(-50%);
+  font-size:10px; color:rgba(255,255,255,.7); text-shadow:0 1px 4px #000; white-space:nowrap; }
+.bubble{
+  position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+  min-width:130px; max-width:220px; padding:10px 14px; border-radius:16px;
+  background:rgba(255,255,255,.97); color:#33283a; font-size:12px; line-height:1.5; text-align:center;
+  box-shadow:0 8px 22px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:.3s;
+}
+.bubble.show{ opacity:1; transform:translateX(-50%) translateY(-6px); }
+.bubble::after{ content:''; position:absolute; bottom:-8px; left:50%; transform:translateX(-50%);
+  border:8px 7px 0 solid; border-color:rgba(255,255,255,.97) transparent transparent transparent; }
+.bubble.alert{ background:linear-gradient(135deg,#ff4d6d,#c9184a); color:#fff; font-weight:700; }
+.bubble.alert::after{ border-color:#c9184a transparent transparent transparent; }
+
+/* ===== 管理面板 ===== */
+.mask{ position:absolute; inset:0; z-index:40; background:rgba(8,5,14,.5); backdrop-filter:blur(3px); display:none; }
+.mask.show{ display:flex; align-items:center; justify-content:center; }
+.app{
+  width:min(920px,94vw); height:min(660px,88vh); display:flex; flex-direction:column;
+  background:var(--bg); border:1px solid var(--line); border-radius:18px; overflow:hidden;
+  box-shadow:0 30px 90px rgba(0,0,0,.7); animation:appIn .3s cubic-bezier(.2,.9,.2,1);
+}
+@keyframes appIn{ from{opacity:0; transform:translateY(18px) scale(.97)} to{opacity:1; transform:none} }
+.titlebar{ height:66px; flex-shrink:0; padding:0 20px; display:flex; align-items:center; justify-content:space-between;
+  background:linear-gradient(135deg,#2a1f38,#1a1524); border-bottom:1px solid var(--line); }
+.brand{ display:flex; align-items:center; gap:12px; }
+.brand-cat{ width:44px; height:44px; object-fit:contain; }
+.brand-title{ font-size:19px; font-weight:700; letter-spacing:1px; }
+.brand-sub{ font-size:11px; color:var(--muted); margin-top:2px; }
+.wc-btn{ width:32px; height:32px; border:none; border-radius:8px; background:rgba(255,255,255,.08); color:var(--text); font-size:14px; cursor:pointer; }
+.wc-btn.close:hover{ background:var(--accent); }
+.main{ flex:1; display:flex; gap:16px; padding:16px; min-height:0; }
+.panel{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; overflow-y:auto; }
+.panel::-webkit-scrollbar{ width:8px; } .panel::-webkit-scrollbar-thumb{ background:var(--line); border-radius:4px; }
+.form-panel{ width:340px; flex-shrink:0; }
+.list-panel{ flex:1; display:flex; flex-direction:column; }
+h2{ font-size:16px; margin-bottom:16px; }
+.req{ color:var(--accent); }
+label{ display:block; font-size:12px; color:var(--muted); margin:14px 0 6px; }
+input[type=text],input[type=datetime-local],input[type=number],textarea{
+  width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+  color:var(--text); padding:10px 12px; font-size:13px; font-family:inherit; outline:none; }
+input:focus,textarea:focus{ border-color:var(--accent); }
+textarea{ resize:vertical; }
+.quick-row{ display:flex; gap:6px; margin-top:8px; }
+.quick{ flex:1; padding:6px 0; font-size:11px; background:var(--panel2); color:var(--muted);
+  border:1px solid var(--line); border-radius:8px; cursor:pointer; font-family:inherit; }
+.quick:hover{ color:var(--text); border-color:var(--accent); }
+.form-actions{ display:flex; gap:10px; margin-top:18px; }
+.btn{ padding:10px 18px; border:none; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition:.18s; }
+.btn.primary{ flex:1; background:linear-gradient(135deg,#ff4d6d,#c9184a); color:#fff; box-shadow:0 6px 18px rgba(255,77,109,.3); }
+.btn.primary:hover{ filter:brightness(1.12); }
+.btn.ghost{ background:transparent; color:var(--muted); border:1px solid var(--line); }
+.btn.ghost:hover{ color:var(--text); }
+.btn.danger{ background:var(--accent2); color:#fff; }
+.pet-picker{ margin-top:24px; padding-top:18px; border-top:1px solid var(--line); }
+.picker-title{ font-size:13px; font-weight:700; margin-bottom:12px; }
+.pet-options{ display:flex; gap:8px; }
+.pet-opt{ flex:1; background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+  padding:8px 4px 6px; cursor:pointer; color:var(--muted); font-size:11px; font-family:inherit; transition:.18s; }
+.pet-opt img{ width:52px; height:52px; object-fit:contain; display:block; margin:0 auto 4px; }
+.pet-opt.active{ border-color:var(--accent); background:rgba(255,77,109,.14); color:var(--text); }
+.pet-opt:hover{ border-color:var(--accent); }
+.hint-box{ margin-top:20px; padding:14px; background:rgba(255,77,109,.07); border:1px solid rgba(255,77,109,.2); border-radius:12px; }
+.hint-title{ font-size:12px; font-weight:700; margin-bottom:8px; }
+.hint-box ul{ margin-left:16px; } .hint-box li{ font-size:11px; color:var(--muted); line-height:1.9; }
+.hint-box b{ color:#ff8fa3; } .hint-box .hot{ color:var(--accent); }
+.list-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-shrink:0; }
+.count{ background:var(--panel2); color:var(--muted); font-size:11px; padding:3px 9px; border-radius:20px; margin-left:6px; }
+.filters{ display:flex; gap:6px; }
+.filter{ font-size:11px; padding:6px 12px; border-radius:8px; border:1px solid var(--line);
+  background:transparent; color:var(--muted); cursor:pointer; font-family:inherit; }
+.filter.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.todo-list{ flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+.todo-list::-webkit-scrollbar{ width:8px; } .todo-list::-webkit-scrollbar-thumb{ background:var(--line); border-radius:4px; }
+.todo{ background:var(--panel2); border:1px solid var(--line); border-left:3px solid var(--line);
+  border-radius:12px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; }
+.todo.urgent{ border-left-color:var(--accent); background:rgba(255,77,109,.09); }
+.todo.overdue{ border-left-color:#ff2d2d; }
+.todo.done{ opacity:.5; }
+.todo.done .todo-title{ text-decoration:line-through; }
+.todo-check{ width:20px; height:20px; flex-shrink:0; margin-top:2px; border:1.5px solid var(--line);
+  border-radius:6px; cursor:pointer; background:transparent; color:#fff; font-size:12px; line-height:1; }
+.todo.done .todo-check{ background:var(--accent); border-color:var(--accent); }
+.todo-body{ flex:1; min-width:0; }
+.todo-title{ font-size:14px; font-weight:700; margin-bottom:4px; }
+.todo-note{ font-size:11px; color:var(--muted); line-height:1.5; margin-bottom:6px; }
+.todo-meta{ font-size:11px; color:var(--muted); }
+.todo-meta .remain{ color:#ff8fa3; font-weight:700; }
+.todo-meta .remain.over{ color:#ff5555; }
+.todo-acts{ display:flex; gap:6px; flex-shrink:0; }
+.todo-acts button{ border:none; background:rgba(255,255,255,.07); color:var(--muted);
+  width:28px; height:28px; border-radius:8px; cursor:pointer; font-size:12px; }
+.todo-acts button:hover{ color:#fff; background:var(--accent2); }
+.empty{ text-align:center; color:var(--muted); font-size:12px; padding:50px 0; }
+
+/* ===== 大脸提醒 ===== */
+.alert-screen{ position:absolute; inset:0; z-index:60; display:none; background:#fff; animation:screenIn .5s ease-out; }
+.alert-screen.show{ display:block; }
+@keyframes screenIn{ from{opacity:0} to{opacity:1} }
+.bigface{ position:absolute; top:50%; left:50%; width:100%; height:100%; object-fit:cover;
+  transform:translate(-50%,-50%) scale(1.05); filter:saturate(1.1) contrast(1.05);
+  animation:faceBreath 4s ease-in-out infinite, faceZoom 1.2s cubic-bezier(.2,.8,.2,1); }
+@keyframes faceBreath{ 0%,100%{transform:translate(-50%,-50%) scale(1.05)} 50%{transform:translate(-50%,-50%) scale(1.11)} }
+@keyframes faceZoom{ from{transform:translate(-50%,-50%) scale(1.35)} }
+.vignette{ position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.55) 100%),
+    linear-gradient(to bottom,rgba(0,0,0,.35),transparent 25%,transparent 70%,rgba(0,0,0,.6)); }
+.notice{ position:absolute; bottom:7%; left:50%; transform:translateX(-50%); width:min(640px,90vw);
+  background:rgba(26,18,32,.9); border:2px solid rgba(255,77,109,.55); border-radius:24px;
+  padding:30px 40px 26px; text-align:center; backdrop-filter:blur(14px);
+  box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 60px rgba(255,77,109,.2);
+  animation:noticeIn .6s .3s cubic-bezier(.2,.9,.2,1) both; }
+@keyframes noticeIn{ from{opacity:0; transform:translateX(-50%) translateY(40px) scale(.95)} to{opacity:1; transform:translateX(-50%) translateY(0) scale(1)} }
+.notice-badge{ display:inline-block; background:linear-gradient(135deg,#ff4d6d,#c9184a); color:#fff;
+  font-size:13px; font-weight:700; padding:6px 18px; border-radius:20px; margin-bottom:16px; letter-spacing:1px; }
+.notice-badge.overdue{ background:linear-gradient(135deg,#ff2d2d,#8b0000); }
+.notice-title{ font-size:30px; font-weight:800; margin-bottom:12px; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+.notice-text{ font-size:18px; line-height:1.6; color:#ffe8ee; margin-bottom:8px; }
+.notice-time{ font-size:14px; color:#ff9db0; margin-bottom:24px; }
+.notice-actions{ display:flex; gap:14px; justify-content:center; }
+.btn.snooze{ background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.2); }
+.btn.snooze:hover{ background:rgba(255,255,255,.2); }
+.btn.ok{ background:linear-gradient(135deg,#ff4d6d,#c9184a); color:#fff; box-shadow:0 6px 20px rgba(255,77,109,.4); }
+.btn.ok:hover{ filter:brightness(1.12); transform:translateY(-2px); }
+.notice-hint{ font-size:11px; color:rgba(255,255,255,.45); margin-top:18px; }
+
+/* toast */
+.toast{ position:absolute; bottom:34px; left:50%; transform:translateX(-50%) translateY(20px);
+  z-index:80; background:rgba(26,18,32,.94); border:1px solid var(--accent); color:#fff;
+  padding:12px 22px; border-radius:14px; font-size:13px; opacity:0; transition:.3s; pointer-events:none; }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="desktop-icons">
+  <div class="dicon"><div class="ico">📁</div>我的文档</div>
+  <div class="dicon"><div class="ico">🗑️</div>回收站</div>
+</div>
+<div class="desktop-clock"><div class="t" id="clock">--:--</div><div class="d" id="today"></div></div>
+
+<div class="demo-bar">
+  <div class="label"><b>🐈‍⬛ 本地演示</b><br/>点击小猫打开行程管理</div>
+  <button class="dbtn hot" id="demoNear">⏰ 演示：临近截止</button>
+  <button class="dbtn hot" id="demoOver">🚨 演示：已超时</button>
+  <button class="dbtn" id="demoToast">🔔 演示：气泡提醒</button>
+  <button class="dbtn ghost" id="demoReset">↺ 重置</button>
+</div>
+
+<div class="pet" id="pet" style="right:90px; bottom:70px;">
+  <div class="bubble" id="bubble"></div>
+  <img class="cat" id="catImg" src="__IMG_SIT__" alt="黑猫桌宠" draggable="false" />
+  <div class="shadow"></div>
+  <div class="tip">拖拽移动 · 单击管理</div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="app">
+    <div class="titlebar">
+      <div class="brand">
+        <img class="brand-cat" src="__IMG_SIT__" alt="" />
+        <div><div class="brand-title">黑猫备忘录</div><div class="brand-sub">🐾 把行程交给小黑猫，到点它来提醒你</div></div>
+      </div>
+      <button class="wc-btn close" id="closeApp" title="关闭">✕</button>
+    </div>
+    <div class="main">
+      <aside class="panel form-panel">
+        <h2 id="formTitle">➕ 新建行程</h2>
+        <form id="todoForm">
+          <input type="hidden" id="editId" />
+          <label>行程标题 <span class="req">*</span></label>
+          <input type="text" id="title" placeholder="例如：提交项目报告" maxlength="60" required />
+          <label>备注说明</label>
+          <textarea id="note" rows="2" placeholder="写点细节……（选填）" maxlength="200"></textarea>
+          <label>截止时间 <span class="req">*</span></label>
+          <input type="datetime-local" id="dueAt" required />
+          <div class="quick-row">
+            <button type="button" class="quick" data-min="10">10分钟后</button>
+            <button type="button" class="quick" data-min="60">1小时后</button>
+            <button type="button" class="quick" data-min="1440">1天后</button>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="saveBtn">保存行程</button>
+            <button type="button" class="btn ghost" id="cancelBtn">取消</button>
+          </div>
+        </form>
+        <div class="pet-picker">
+          <div class="picker-title">🐾 换个小猫造型</div>
+          <div class="pet-options" id="petOptions">
+            <button class="pet-opt active" data-pet="sit"><img src="__IMG_SIT__" alt="坐" /><span>卖萌</span></button>
+            <button class="pet-opt" data-pet="lie"><img src="__IMG_LIE__" alt="趴" /><span>趴睡</span></button>
+            <button class="pet-opt" data-pet="fish"><img src="__IMG_FISH__" alt="鱼" /><span>抱鱼</span></button>
+            <button class="pet-opt" data-pet="book"><img src="__IMG_BOOK__" alt="书" /><span>看书</span></button>
+          </div>
+        </div>
+        <div class="hint-box">
+          <div class="hint-title">🔔 提醒规则</div>
+          <ul>
+            <li>截止 <b>前一天</b>：小黑猫弹出提醒</li>
+            <li>截止 <b>前一小时</b>：再次提醒</li>
+            <li>临近截止 / 到期：<b class="hot">大脸覆盖屏幕</b>盯着你</li>
+          </ul>
+        </div>
+      </aside>
+      <section class="panel list-panel">
+        <div class="list-head">
+          <h2>📋 我的行程 <span class="count" id="count">0</span></h2>
+          <div class="filters">
+            <button class="filter active" data-filter="all">全部</button>
+            <button class="filter" data-filter="pending">进行中</button>
+            <button class="filter" data-filter="done">已完成</button>
+          </div>
+        </div>
+        <div class="todo-list" id="todoList"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="alert-screen" id="alertScreen">
+  <img class="bigface" src="__IMG_FACE__" alt="" />
+  <div class="vignette"></div>
+  <div class="notice">
+    <div class="notice-badge" id="badge">⏰ 临近截止</div>
+    <div class="notice-title" id="noticeTitle">行程快截止了！</div>
+    <div class="notice-text" id="noticeText"></div>
+    <div class="notice-time" id="noticeTime"></div>
+    <div class="notice-actions">
+      <button class="btn snooze" id="snoozeBtn">😴 10分钟后再提醒</button>
+      <button class="btn ok" id="okBtn">我知道了 ✓</button>
+    </div>
+    <div class="notice-hint">小黑猫会一直盯着你，直到你处理它 🐾 · 按 Esc 也可关闭</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const IMG = { sit:'__IMG_SIT__', lie:'__IMG_LIE__', fish:'__IMG_FISH__', book:'__IMG_BOOK__' };
+  const KEY = 'catmemo_demo_v1';
+  const pad = n => String(n).padStart(2,'0');
+  const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const fmtDue = s => { const d=new Date(s); return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+  function seed(){
+    const now = Date.now();
+    return [
+      { id:'a1', title:'提交项目报告', note:'把本周进度整理成 PDF，发给导师', dueAt:new Date(now+8*60000).toISOString(), done:false },
+      { id:'a2', title:'小组会议', note:'讨论下一阶段分工', dueAt:new Date(now+50*3600000).toISOString(), done:false },
+      { id:'a3', title:'订机票', note:'已比价完成', dueAt:new Date(now+7*86400000).toISOString(), done:false },
+      { id:'a4', title:'交上周作业', note:'', dueAt:new Date(now-3*3600000).toISOString(), done:true }
+    ];
+  }
+  let state = load();
+  function load(){
+    try{
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if(s && Array.isArray(s.todos)) return { todos:s.todos, pet:s.pet||'sit' };
+    }catch(e){}
+    return { todos:seed(), pet:'sit' };
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+  /* ---- 时钟 ---- */
+  function tick(){
+    const d=new Date();
+    $('clock').textContent = pad(d.getHours())+':'+pad(d.getMinutes());
+    const wk=['日','一','二','三','四','五','六'][d.getDay()];
+    $('today').textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${wk}`;
+  }
+  tick(); setInterval(tick,30000);
+
+  /* ---- 桌宠拖拽 / 单击 ---- */
+  const pet=$('pet');
+  let drag=null;
+  pet.addEventListener('pointerdown', e=>{
+    if(e.target.closest('.btn')) return;
+    const r=pet.getBoundingClientRect();
+    drag={ x:e.clientX, y:e.clientY, left:r.left, top:r.top, moved:false };
+    pet.setPointerCapture(e.pointerId);
+  });
+  pet.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>4) drag.moved=true;
+    if(!drag.moved) return;
+    const w=pet.offsetWidth, h=pet.offsetHeight;
+    const left=Math.max(0,Math.min(window.innerWidth-w, drag.left+dx));
+    const top=Math.max(0,Math.min(window.innerHeight-h, drag.top+dy));
+    pet.style.left=left+'px'; pet.style.top=top+'px'; pet.style.right='auto'; pet.style.bottom='auto';
+  });
+  pet.addEventListener('pointerup', e=>{
+    if(!drag) return;
+    const wasClick=!drag.moved; drag=null;
+    try{ pet.releasePointerCapture(e.pointerId); }catch(err){}
+    if(wasClick) openApp();
+  });
+
+  /* ---- 气泡 ---- */
+  let bubbleTimer=null;
+  function bubble(msg, alert){
+    const b=$('bubble');
+    b.textContent=msg; b.classList.toggle('alert',!!alert); b.classList.add('show');
+    clearTimeout(bubbleTimer); bubbleTimer=setTimeout(()=>b.classList.remove('show'),4200);
+  }
+  let toastTimer=null;
+  function toast(msg){
+    const t=$('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+  }
+
+  /* ---- 造型切换 ---- */
+  function setPet(name){
+    if(!IMG[name]) name='sit';
+    state.pet=name; save();
+    $('catImg').src=IMG[name];
+    document.querySelectorAll('.brand-cat').forEach(el=>el.src=IMG[name]);
+    document.querySelectorAll('.pet-opt').forEach(el=>el.classList.toggle('active', el.dataset.pet===name));
+  }
+  $('petOptions').addEventListener('click', e=>{
+    const b=e.target.closest('.pet-opt'); if(!b) return;
+    setPet(b.dataset.pet); toast('小猫换了个造型 🐾');
+  });
+
+  /* ---- 行程管理 ---- */
+  let filter='all';
+  function remainText(iso,done){
+    if(done) return '已完成';
+    const m=Math.round((new Date(iso)-Date.now())/60000);
+    if(m<0) return `已超时 ${Math.max(1,Math.round(-m/60))} 小时`;
+    if(m<60) return `剩余 ${m} 分钟`;
+    if(m<1440) return `剩余 ${Math.round(m/60)} 小时`;
+    return `剩余 ${Math.round(m/1440)} 天`;
+  }
+  function render(){
+    const list=$('todoList');
+    let arr=state.todos.slice().sort((a,b)=>new Date(a.dueAt)-new Date(b.dueAt));
+    if(filter==='pending') arr=arr.filter(t=>!t.done);
+    if(filter==='done') arr=arr.filter(t=>t.done);
+    $('count').textContent=state.todos.filter(t=>!t.done).length;
+    if(!arr.length){ list.innerHTML='<div class="empty">这里还没有行程，左边新建一个吧 🐾</div>'; return; }
+    list.innerHTML=arr.map(t=>{
+      const mins=(new Date(t.dueAt)-Date.now())/60000;
+      const urgent=!t.done && mins<=60 && mins>0;
+      const over=!t.done && mins<=0;
+      const cls=['todo',urgent?'urgent':'',over?'overdue':'',t.done?'done':''].join(' ');
+      const rem=remainText(t.dueAt,t.done);
+      return `<div class="${cls}" data-id="${t.id}">
+        <button class="todo-check" data-act="check">${t.done?'✓':''}</button>
+        <div class="todo-body">
+          <div class="todo-title">${esc(t.title)}</div>
+          ${t.note?`<div class="todo-note">${esc(t.note)}</div>`:''}
+          <div class="todo-meta">截止 ${fmtDue(t.dueAt)} · <span class="remain ${over?'over':''}">${rem}</span></div>
+        </div>
+        <div class="todo-acts">
+          <button data-act="edit" title="编辑">✎</button>
+          <button data-act="del" title="删除">🗑</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  $('todoList').addEventListener('click', e=>{
+    const btn=e.target.closest('[data-act]'); if(!btn) return;
+    const card=e.target.closest('.todo'); const id=card.dataset.id;
+    const t=state.todos.find(x=>x.id===id); if(!t) return;
+    const act=btn.dataset.act;
+    if(act==='check'){ t.done=!t.done; save(); render(); toast(t.done?'完成一项，真棒 🎉':'又变回进行中啦'); }
+    if(act==='del'){ if(confirm('确定删除「'+t.title+'」吗？')){ state.todos=state.todos.filter(x=>x.id!==id); save(); render(); toast('已删除'); } }
+    if(act==='edit') fillForm(t);
+  });
+  document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); filter=b.dataset.filter; render();
+  }));
+  document.querySelectorAll('.quick').forEach(b=>b.addEventListener('click',()=>{
+    $('dueAt').value=toLocalInput(new Date(Date.now()+Number(b.dataset.min)*60000));
+  }));
+  function fillForm(t){
+    $('formTitle').textContent='✎ 编辑行程';
+    $('editId').value=t.id; $('title').value=t.title; $('note').value=t.note||'';
+    $('dueAt').value=toLocalInput(new Date(t.dueAt));
+    $('saveBtn').textContent='更新行程';
+    $('title').focus();
+  }
+  function resetForm(){
+    $('formTitle').textContent='➕ 新建行程'; $('todoForm').reset();
+    $('editId').value=''; $('saveBtn').textContent='保存行程';
+  }
+  $('cancelBtn').addEventListener('click',resetForm);
+  $('todoForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const title=$('title').value.trim(), due=$('dueAt').value;
+    if(!title||!due) return;
+    const id=$('editId').value;
+    const data={ title, note:$('note').value.trim(), dueAt:new Date(due).toISOString() };
+    if(id){ Object.assign(state.todos.find(x=>x.id===id), data); toast('行程已更新 ✓'); }
+    else { state.todos.push({ id:'t'+Date.now(), ...data, done:false }); toast('行程已保存，小黑猫记住了 🐾'); }
+    save(); resetForm(); render();
+  });
+  function openApp(){ $('mask').classList.add('show'); render(); }
+  function closeApp(){ $('mask').classList.remove('show'); }
+  $('closeApp').addEventListener('click',closeApp);
+  $('mask').addEventListener('click',e=>{ if(e.target===$('mask')) closeApp(); });
+
+  /* ---- 大脸提醒 ---- */
+  function showAlert(kind){
+    const t=state.todos.filter(x=>!x.done).sort((a,b)=>new Date(a.dueAt)-new Date(b.dueAt))[0]
+          || state.todos[0] || { title:'提交项目报告', note:'', dueAt:new Date().toISOString() };
+    const over=kind==='overdue', snoozed=kind==='snoozed';
+    $('badge').textContent = over?'🚨 已超时':(snoozed?'⏰ 提醒时间到':'⏰ 临近截止');
+    $('badge').classList.toggle('overdue',over);
+    $('noticeTitle').textContent = over?'已经超过截止时间为啦！':(snoozed?'小黑猫又来提醒你啦！':'行程快截止了！');
+    $('noticeText').textContent = `「${t.title}」${over?'已经超时了，快去处理！':'马上就要截止了！'}`;
+    $('noticeTime').textContent = '截止时间：'+fmtDue(t.dueAt)+(t.note?'　·　'+t.note:'');
+    $('alertScreen').classList.add('show');
+    const n=document.querySelector('.notice'); n.style.animation='none'; void n.offsetHeight; n.style.animation='';
+  }
+  function closeAlert(){ $('alertScreen').classList.remove('show'); }
+  $('okBtn').addEventListener('click',()=>{ closeAlert(); toast('小黑猫满意地走开了 🐾'); });
+  $('snoozeBtn').addEventListener('click',()=>{ closeAlert(); toast('好，10 分钟后再提醒你'); setTimeout(()=>{ bubble('时间到啦！小黑猫又来了 🐾',true); },1200); });
+  window.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeAlert(); closeApp(); } });
+
+  $('demoNear').addEventListener('click',()=>showAlert('near'));
+  $('demoOver').addEventListener('click',()=>showAlert('overdue'));
+  $('demoToast').addEventListener('click',()=>bubble('「提交项目报告」还有 1 天就截止啦！',true));
+  $('demoReset').addEventListener('click',()=>{
+    state={ todos:seed(), pet:'sit' }; save(); setPet('sit'); resetForm(); render();
+    closeApp(); closeAlert(); toast('演示数据已重置');
+  });
+
+  setPet(state.pet); render();
+  setTimeout(()=>bubble('喵～点我管理行程 🐾'),800);
+})();
+</script>
+</body>
+</html>
