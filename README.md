@@ -10,7 +10,7 @@
 
 ## 如何让桌面小猫帮我记住行程？
 
-1. 从 [Releases 页面](https://github.com/Yue-heng-yue/cat-memo/releases) 下载 `黑猫备忘录-免安装版-win-x64.zip`，解压后双击 `黑猫备忘录.exe`。无需安装、无需管理员权限。
+1. 从 [Releases 页面](https://github.com/Yue-heng-yue/cat-memo/releases) 下载 [`CatMemo-1.0.0-win-x64-portable.zip`](https://github.com/Yue-heng-yue/cat-memo/releases/download/v1.0.0/CatMemo-1.0.0-win-x64-portable.zip)（约 108 MB），解压后双击 `黑猫备忘录.exe`。无需安装、无需管理员权限。也可打开[官方下载页](https://yue-heng-yue.github.io/cat-memo/)。
 2. 单击桌面的小猫（或点击系统托盘图标）打开行程管理，点「新建行程」，填写标题、截止时间后保存。
 3. 小猫会在截止前一天、前一小时弹气泡提醒；临近截止（10 分钟内）或已到期时，大脸会覆盖屏幕并显示行程和截止状态。点「我知道了」关闭，或「10 分钟后再提醒」延后。
 
@@ -68,13 +68,15 @@
 
 ## 下载与校验
 
-- 所有人可直接从 [Releases](https://github.com/Yue-heng-yue/cat-memo/releases) 下载 Windows 免安装版 zip。
+- 所有人可直接从 [Releases](https://github.com/Yue-heng-yue/cat-memo/releases) 或[官方下载页](https://yue-heng-yue.github.io/cat-memo/) 下载 Windows 免安装版 zip（`CatMemo-1.0.0-win-x64-portable.zip`，108.1 MB）。
 - 解压后运行 `黑猫备忘录.exe` 即可，无需安装、无需管理员权限。
 - 校验下载文件（PowerShell）：
 
 ```powershell
-Get-FileHash .\黑猫备忘录-免安装版-win-x64.zip -Algorithm SHA256
+Get-FileHash .\CatMemo-1.0.0-win-x64-portable.zip -Algorithm SHA256
 ```
+
+本地用 `build_portable.py` 构建时产物名为 `黑猫备忘录-免安装版-win-x64.zip`，内容与 Release 上的英文命名文件相同。
 
 ## 从源码构建
 
