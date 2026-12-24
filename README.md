@@ -4,7 +4,7 @@
 
 **黑猫备忘录**是一款开源免费的 Windows 桌面宠物备忘录。一只黑毛红瞳的萌系小猫悬浮在桌面，帮你管理行程待办：截止前一天、前一小时自动提醒，临近截止时用大脸覆盖屏幕盯着你。支持 4 种造型自由切换、稍后提醒、数据本地保存。
 
-[⬇️ 下载 Windows 免安装版](https://github.com/Yue-heng-yue/cat-memo/releases) · [📖 使用指南](#如何使用) · [🐛 反馈问题](https://github.com/Yue-heng-yue/cat-memo/issues)
+[⬇️ 下载 Windows 免安装版](https://github.com/Yue-heng-yue/cat-memo/releases) · [▶ 在线交互演示](https://yue-heng-yue.github.io/cat-memo/demo.html) · [📖 使用指南](#如何使用) · [🐛 反馈问题](https://github.com/Yue-heng-yue/cat-memo/issues)
 
 ![黑猫备忘录桌宠形象，黑毛红瞳的萌系小猫](docs/pet.png)
 
