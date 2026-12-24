@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黑猫备忘录 · 行程管理</title>
+  <link rel="stylesheet" href="manager.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 标题栏 -->
+    <header class="titlebar">
+      <div class="brand">
+        <img src="../assets/pet_sit.webp" alt="" class="brand-cat" />
+        <div>
+          <div class="brand-title">黑猫备忘录</div>
+          <div class="brand-sub">🐾 把行程交给小黑猫，到点它来提醒你</div>
+        </div>
+      </div>
+      <div class="win-controls">
+        <button class="wc-btn" id="minBtn" title="最小化">─</button>
+        <button class="wc-btn close" id="closeBtn" title="关闭">✕</button>
+      </div>
+    </header>
+
+    <!-- 主体 -->
+    <main class="main">
+      <!-- 侧边：添加/编辑 -->
+      <aside class="panel form-panel" id="formPanel">
+        <h2 id="formTitle">➕ 新建行程</h2>
+        <form id="todoForm">
+          <input type="hidden" id="editId" />
+          <label>行程标题 <span class="req">*</span></label>
+          <input type="text" id="title" placeholder="例如：提交项目报告" maxlength="60" required />
+
+          <label>备注说明</label>
+          <textarea id="note" rows="3" placeholder="写点细节……（选填）" maxlength="200"></textarea>
+
+          <label>截止时间 <span class="req">*</span></label>
+          <input type="datetime-local" id="dueAt" required />
+
+          <label>自定义提前提醒（分钟，选填）</label>
+          <input type="number" id="customRemindMin" min="1" max="10080" placeholder="例如：30" />
+
+          <div class="quick-row">
+            <button type="button" class="quick" data-min="60">1小时前</button>
+            <button type="button" class="quick" data-min="1440">1天前</button>
+            <button type="button" class="quick" data-min="10080">1周前</button>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="saveBtn">保存行程</button>
+            <button type="button" class="btn ghost" id="cancelBtn">取消</button>
+          </div>
+        </form>
+        <div class="pet-picker">
+          <div class="picker-title">🐾 换个小猫造型</div>
+          <div class="pet-options" id="petOptions">
+            <button class="pet-opt" data-pet="sit"><img src="../assets/pet_sit.webp" alt="坐" /><span>卖萌</span></button>
+            <button class="pet-opt" data-pet="lie"><img src="../assets/pet_lie.webp" alt="趴" /><span>趴睡</span></button>
+            <button class="pet-opt" data-pet="fish"><img src="../assets/pet_fish.webp" alt="鱼" /><span>抱鱼</span></button>
+            <button class="pet-opt" data-pet="book"><img src="../assets/pet_book.webp" alt="书" /><span>看书</span></button>
+          </div>
+        </div>
+        <div class="hint-box">
+          <div class="hint-title">🔔 提醒规则</div>
+          <ul>
+            <li>截止 <b>前一天</b>：小黑猫弹出提醒</li>
+            <li>截止 <b>前一小时</b>：再次提醒</li>
+            <li>临近截止 / 到期：<b class="hot">大脸覆盖屏幕</b>盯着你</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- 右侧：列表 -->
+      <section class="panel list-panel">
+        <div class="list-head">
+          <h2>📋 我的行程 <span class="count" id="count">0</span></h2>
+          <div class="filters">
+            <button class="filter active" data-filter="all">全部</button>
+            <button class="filter" data-filter="pending">进行中</button>
+            <button class="filter" data-filter="done">已完成</button>
+          </div>
+        </div>
+        <div class="todo-list" id="todoList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal-mask" id="modalMask">
+    <div class="modal">
+      <div class="modal-cat">🐱</div>
+      <div class="modal-title" id="modalTitle">确定删除吗？</div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="modalCancel">取消</button>
+        <button class="btn danger" id="modalOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="manager.js"></script>
+</body>
+</html>

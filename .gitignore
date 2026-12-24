@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.workbuddy/
+*.log
+.DS_Store
+_thumbnail*
+assets/_*.jpg
+
+# assets 下的图片素材不入源码仓库，克隆后用 embed_assets.py 还原
+assets/*.png
+assets/*.webp
+assets/*.jpg
+assets/*.ico
+assets/候选/
+assets/候选2/
+build/*.ico

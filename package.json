@@ -1,0 +1,56 @@
+{
+  "name": "cat-memo",
+  "version": "1.0.0",
+  "description": "黑猫桌宠备忘录 - 可爱桌面宠物 + 行程提醒",
+  "main": "main.js",
+  "author": "w",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --win --dir",
+    "build": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "32.3.3",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "com.w.catmemo",
+    "productName": "黑猫备忘录",
+    "copyright": "Copyright © 2026 w",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "store.js",
+      "scheduler.js",
+      "renderer/**/*",
+      "assets/pet_*.webp",
+      "assets/alert_face.webp",
+      "assets/tray.png",
+      "build/icon.ico"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "黑猫备忘录"
+    },
+    "compression": "maximum",
+    "artifactName": "黑猫备忘录-Setup-${version}.${ext}"
+  }
+}

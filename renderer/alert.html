@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>行程提醒</title>
+  <link rel="stylesheet" href="alert.css" />
+</head>
+<body>
+  <div class="alert-screen" id="alertScreen">
+    <!-- 大脸背景 -->
+    <img class="bigface" src="../assets/alert_face.webp" alt="" />
+    <div class="vignette"></div>
+
+    <!-- 提醒卡片 -->
+    <div class="notice" id="notice">
+      <div class="notice-badge" id="badge">⏰ 临近截止</div>
+      <div class="notice-title" id="noticeTitle">行程快截止了！</div>
+      <div class="notice-text" id="noticeText">「项目报告」马上就要截止了！</div>
+      <div class="notice-time" id="noticeTime"></div>
+      <div class="notice-actions">
+        <button class="btn snooze" id="snoozeBtn">😴 10分钟后再提醒</button>
+        <button class="btn ok" id="okBtn">我知道了 ✓</button>
+      </div>
+      <div class="notice-hint">小黑猫会一直盯着你，直到你处理它 🐾</div>
+    </div>
+  </div>
+  <script src="alert.js"></script>
+</body>
+</html>

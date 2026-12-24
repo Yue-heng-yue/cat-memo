@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>黑猫备忘录 下载 | 免费 Windows 桌面宠物行程提醒软件</title>
+<meta name="description" content="黑猫备忘录（Cat Memo）是免费开源的 Windows 桌面宠物备忘录：黑毛红瞳萌系小猫悬浮桌面，截止前一天与前一小时自动提醒，临近截止用大脸覆盖屏幕。支持 4 种造型、拖拽互动、本地存储。免费下载免安装版。" />
+<meta name="keywords" content="黑猫备忘录,Cat Memo,桌面宠物,桌面备忘录,行程提醒,截止提醒,Windows 桌面宠物,桌宠软件,待办提醒,大脸提醒,kawaii desktop pet,deadline reminder" />
+<meta name="author" content="Yue-heng-yue" />
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large" />
+<link rel="canonical" href="https://github.com/Yue-heng-yue/cat-memo" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="黑猫备忘录 · 会盯着你交作业的桌面小猫" />
+<meta property="og:description" content="免费开源的 Windows 桌面宠物备忘录。截止前一天、前一小时自动提醒，临近截止大脸覆盖屏幕盯着你。下载免安装版即可使用。" />
+<meta property="og:image" content="https://raw.githubusercontent.com/Yue-heng-yue/cat-memo/main/docs/pet.png" />
+<meta property="og:url" content="https://github.com/Yue-heng-yue/cat-memo" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "黑猫备忘录",
+  "alternateName": "Cat Memo",
+  "description": "免费开源的 Windows 桌面宠物行程提醒应用。黑毛红瞳萌系小猫悬浮桌面，可添加行程与截止时间，截止前一天、前一小时自动弹出提醒，临近截止时以大脸覆盖屏幕显示待办状态。",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Windows 10, Windows 11 (64-bit)",
+  "inLanguage": ["zh-CN", "en"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+  "downloadUrl": "https://github.com/Yue-heng-yue/cat-memo/releases/latest",
+  "softwareVersion": "1.0.0",
+  "image": "https://raw.githubusercontent.com/Yue-heng-yue/cat-memo/main/docs/pet.png",
+  "author": { "@type": "Person", "name": "Yue-heng-yue", "url": "https://github.com/Yue-heng-yue" },
+  "license": "https://github.com/Yue-heng-yue/cat-memo/blob/main/LICENSE",
+  "featureList": ["桌面宠物悬浮与拖拽", "行程增删改查与截止时间", "截止前一天与前一小时自动提醒", "大脸全屏提醒", "4 种小猫造型自由切换", "稍后提醒", "数据本地保存"]
+}
+</script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "Microsoft YaHei","PingFang SC",sans-serif;
+    min-height:100vh;
+    background: radial-gradient(ellipse at 20% 0%, #2a1b3d 0%, #120d1a 55%, #0a0710 100%);
+    color:#f3eef7;
+    display:flex; align-items:center; justify-content:center;
+    padding:40px 20px;
+  }
+  .wrap { width:100%; max-width:960px; display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  @media(max-width:760px){ .wrap{ grid-template-columns:1fr; gap:32px; } }
+  .hero { text-align:center; }
+  .hero img { width:min(320px,70vw); filter:drop-shadow(0 20px 40px rgba(0,0,0,.6)); animation:float 4s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .tag { display:inline-block; background:rgba(255,77,109,.15); border:1px solid rgba(255,77,109,.4);
+    color:#ff8fa3; font-size:12px; padding:5px 14px; border-radius:20px; margin-bottom:16px; }
+  h1 { font-size:36px; margin-bottom:12px; letter-spacing:1px; }
+  .sub { color:#b9aec7; font-size:14px; line-height:1.8; }
+
+  .card {
+    background:rgba(40,31,55,.7); border:1px solid rgba(255,255,255,.1);
+    border-radius:24px; padding:36px; backdrop-filter:blur(12px);
+    box-shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  .card h2 { font-size:20px; margin-bottom:6px; }
+  .card .desc { color:#b9aec7; font-size:13px; margin-bottom:24px; }
+  .features { list-style:none; margin-bottom:28px; }
+  .features li { font-size:13px; color:#e8e0ef; padding:8px 0 8px 28px; position:relative; }
+  .features li::before { content:'🐾'; position:absolute; left:0; }
+  .dl-btn {
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    width:100%; padding:16px; border-radius:14px; text-decoration:none;
+    background:linear-gradient(135deg,#ff4d6d,#c9184a); color:#fff;
+    font-size:17px; font-weight:700; box-shadow:0 10px 28px rgba(255,77,109,.4);
+    transition:.2s;
+  }
+  .dl-btn:hover { filter:brightness(1.12); transform:translateY(-2px); }
+  .meta { margin-top:16px; font-size:11px; color:#8c8199; text-align:center; line-height:1.9; }
+  .note { margin-top:20px; padding:14px; background:rgba(255,193,7,.08);
+    border:1px solid rgba(255,193,7,.25); border-radius:12px; font-size:11px; color:#d9c9a0; line-height:1.8; }
+  .foot { text-align:center; margin-top:40px; font-size:11px; color:#6b6079; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img src="cat.png" alt="黑猫桌宠" />
+      <div class="tag">🐈‍⬛ Windows 桌面宠物 · 行程提醒</div>
+      <h1>黑猫备忘录</h1>
+      <div class="sub">一只黑毛红瞳的小猫住在我的桌面<br/>到点它会用大脸提醒我，超可爱～</div>
+    </div>
+
+    <div class="card">
+      <h2>免费下载 · 无需安装环境</h2>
+      <div class="desc">适用于 Windows 10 / 11（64位）</div>
+      <ul class="features">
+        <li>平时是可爱小桌宠，悬浮在桌面陪你</li>
+        <li>添加 / 编辑 / 删除行程，设置截止时间</li>
+        <li>截止前一天、前一小时自动弹出提醒</li>
+        <li>临近截止，大脸覆盖屏幕盯着你 🐱</li>
+        <li>数据本地保存，支持稍后提醒</li>
+      </ul>
+      <a class="dl-btn" href="https://github.com/Yue-heng-yue/cat-memo/releases/download/v1.0.0/黑猫备忘录-免安装版-win-x64.zip">⬇️ 免费下载 Windows 免安装版</a>
+      <div class="meta">
+        版本 v1.0.0 · 约 109 MB · ZIP 免安装<br/>
+        解压后双击「黑猫备忘录.exe」即可运行，无需管理员权限
+      </div>
+      <div class="note">
+        📌 首次运行若被 Windows Defender 或杀毒软件拦截（Electron 程序常见误报），选择「更多信息 → 仍要运行」即可。全部数据仅保存在本机，不联网、不上传。
+      </div>
+    </div>
+  </div>
+  <div class="foot">Made with 🐾 by w · 黑猫备忘录</div>
+</body>
+</html>
